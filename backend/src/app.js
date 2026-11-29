@@ -5,6 +5,7 @@ import { passwordRoutes } from './routes/password.js';
 import { gastosRoutes } from './routes/gastos.js';
 import { resumenRoutes } from './routes/resumen.js';
 import { categoriasRoutes } from './routes/categorias.js';
+import { presupuestosRoutes } from './routes/presupuestos.js';
 
 /**
  * Construye la app de Express. Recibe sus dependencias (db, mailer, clasificador de IA)
@@ -30,6 +31,7 @@ export function createApp({ db, mailer, clasificador = null }) {
   app.use('/api/gastos', gastosRoutes({ db }));
   app.use('/api/resumen', resumenRoutes({ db }));
   app.use('/api/categorias', categoriasRoutes({ db, clasificador }));
+  app.use('/api/presupuestos', presupuestosRoutes({ db }));
 
   // Manejo de errores no controlados
   // eslint-disable-next-line no-unused-vars

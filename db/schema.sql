@@ -54,6 +54,7 @@ CREATE TABLE gastos (
   categoria_sugerida_ia INT              NULL,
   confianza_ia          DECIMAL(4,3)     NULL,
   fue_corregido         BOOLEAN          NOT NULL DEFAULT FALSE,
+  es_recurrente         BOOLEAN          NOT NULL DEFAULT FALSE,
   creado_en             DATETIME         NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT fk_gastos_usuario
     FOREIGN KEY (id_usuario) REFERENCES usuarios(id_usuario)

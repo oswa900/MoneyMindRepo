@@ -27,6 +27,39 @@ export function categoriasRoutes({ db, clasificador }) {
     }
   });
 
+  // Eliminar una categoría personalizada (solo si pertenece al usuario y no tiene gastos)
+  router.delete('/:id', async (req, res, next) => {
+    try {
+      const id = parseInt(req.params.id, 10);
+      if (!Number.isInteger(id) || id <= 0) {
+        return res.status(422).json({ message: 'Categoría inválida' });
+      }
+      const [[cat]] = await db.query(
+        'SELECT id_categoria FROM categorias WHERE id_categoria = ? AND id_usuario = ? AND es_predefinida = FALSE',
+        [id, req.user.id_usuario]
+      );
+      if (!cat) {
+        return res.status(404).json({ message: 'No puedes eliminar esta categoría' });
+      }
+      const [[{ total }]] = await db.query(
+        'SELECT COUNT(*) AS total FROM gastos WHERE id_categoria = ? AND id_usuario = ?',
+        [id, req.user.id_usuario]
+      );
+      if (total > 0) {
+        return res.status(409).json({
+          message: 'No puedes eliminar una categoría que ya tiene gastos registrados',
+        });
+      }
+      await db.query('DELETE FROM categorias WHERE id_categoria = ? AND id_usuario = ?', [
+        id,
+        req.user.id_usuario,
+      ]);
+      return res.json({ ok: true });
+    } catch (err) {
+      return next(err);
+    }
+  });
+
   // Contrato para la app (HU05B):
   //   entrada  { descripcion, monto }
   //   salida   { sugerencia: { id, nombre, confianza, confianzaBaja } | null, sinSugerencia }

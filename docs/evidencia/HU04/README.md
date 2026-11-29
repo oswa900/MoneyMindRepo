@@ -3,15 +3,15 @@
 Tarjeta: **Construir y probar la gestión de gastos (CRUD)** · Sprint 1
 Fecha de ejecución: 12 oct 2026 · Pruebas automáticas: `backend/test/gastos.test.js` (salida en `salida-pruebas.txt`)
 
-| # | Paso | Resultado esperado | Resultado obtenido | Evidencia |
-|---|------|--------------------|--------------------|-----------|
-| 1 | Entrar con una cuenta sin gastos | Aparece el mensaje guía con el botón "Nuevo gasto" | ✅ Pasó | `01-sin-gastos-mensaje-guia.png`, prueba "Paso 1" |
-| 2 | Registrar un gasto válido | Aparece en la lista en menos de 2 segundos | ✅ Pasó. Visible en la lista en 120 ms | `04-gasto-en-la-lista.png`, prueba "Paso 2" |
-| 3 | Guardar sin monto | Muestra "Ingresa un monto" y no guarda | ✅ Pasó. Sigue en el formulario y no se crea el gasto | `03-guardar-sin-monto.png`, prueba "Paso 3" |
-| 4 | Cambiar la fecha por una anterior y guardar | Se guarda con la fecha elegida | ✅ Pasó. Guardado con 1 oct 2026 | `05`, `06`, prueba "Paso 4" |
-| 5 | Editar un gasto existente | El cambio se ve en dashboard | ✅ Pasó. "Tacos con amigos $145" → "Tacos al pastor $160" | `07`, `08`, prueba "Paso 5" |
-| 6 | Eliminar un gasto y confirmar | Desaparece del dashboard | ✅ Pasó | `09`, `10`, prueba "Paso 6" |
-| 7 | Eliminar un gasto y cancelar | El gasto sigue ahí | ✅ Pasó | `11-eliminacion-cancelada.png`, prueba "Paso 7" |
+| #   | Paso                                        | Resultado esperado                                 | Resultado obtenido                                        | Evidencia                                         |
+| --- | ------------------------------------------- | -------------------------------------------------- | --------------------------------------------------------- | ------------------------------------------------- |
+| 1   | Entrar con una cuenta sin gastos            | Aparece el mensaje guía con el botón "Nuevo gasto" | ✅ Pasó                                                   | `01-sin-gastos-mensaje-guia.png`, prueba "Paso 1" |
+| 2   | Registrar un gasto válido                   | Aparece en la lista en menos de 2 segundos         | ✅ Pasó. Visible en la lista en 120 ms                    | `04-gasto-en-la-lista.png`, prueba "Paso 2"       |
+| 3   | Guardar sin monto                           | Muestra "Ingresa un monto" y no guarda             | ✅ Pasó. Sigue en el formulario y no se crea el gasto     | `03-guardar-sin-monto.png`, prueba "Paso 3"       |
+| 4   | Cambiar la fecha por una anterior y guardar | Se guarda con la fecha elegida                     | ✅ Pasó. Guardado con 1 oct 2026                          | `05`, `06`, prueba "Paso 4"                       |
+| 5   | Editar un gasto existente                   | El cambio se ve en dashboard                       | ✅ Pasó. "Tacos con amigos $145" → "Tacos al pastor $160" | `07`, `08`, prueba "Paso 5"                       |
+| 6   | Eliminar un gasto y confirmar               | Desaparece del dashboard                           | ✅ Pasó                                                   | `09`, `10`, prueba "Paso 6"                       |
+| 7   | Eliminar un gasto y cancelar                | El gasto sigue ahí                                 | ✅ Pasó                                                   | `11-eliminacion-cancelada.png`, prueba "Paso 7"   |
 
 Verificaciones adicionales: con 12 gastos registrados el dashboard muestra solo los 10 más recientes, del más reciente al más antiguo (`12-ultimos-10-ordenados.png`); monto en cero, negativo o con más de 2 decimales, descripción vacía y fecha futura se rechazan; un usuario no puede ver ni modificar los gastos de otro y sin sesión no hay acceso.
 

@@ -27,7 +27,12 @@ export default function GastoForm() {
   const editing = Boolean(id);
   const navigate = useNavigate();
   const { user } = useAuth();
-  const [values, setValues] = useState({ descripcion: '', monto: '', fecha: todayISO() }); // hoy preseleccionada
+  const [values, setValues] = useState({
+    descripcion: '',
+    monto: '',
+    fecha: todayISO(),
+    esRecurrente: false,
+  }); // hoy preseleccionada
   const [errors, setErrors] = useState({});
   const [formError, setFormError] = useState('');
   const [loading, setLoading] = useState(editing);
@@ -47,6 +52,7 @@ export default function GastoForm() {
           descripcion: gasto.descripcion,
           monto: String(gasto.monto),
           fecha: gasto.fecha,
+          esRecurrente: Boolean(gasto.esRecurrente),
         })
       )
       .catch((err) => setFormError(err.message))
@@ -252,6 +258,16 @@ export default function GastoForm() {
                 onChange={handleChange}
                 error={errors.fecha}
               />
+              <label className="check-recurrente">
+                <input
+                  type="checkbox"
+                  checked={values.esRecurrente}
+                  onChange={(e) =>
+                    setValues((prev) => ({ ...prev, esRecurrente: e.target.checked }))
+                  }
+                />
+                <span>Gasto recurrente (mensual)</span>
+              </label>
               {formError && (
                 <p className="form-error" role="alert">
                   {formError}

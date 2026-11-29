@@ -22,19 +22,23 @@ export default function Dashboard() {
   const [categorias, setCategorias] = useState([]);
   const [q, setQ] = useState('');
   const [categoriaId, setCategoriaId] = useState('');
+  const [desde, setDesde] = useState('');
+  const [hasta, setHasta] = useState('');
   const [loading, setLoading] = useState(true);
   const [exporting, setExporting] = useState(false);
   const [error, setError] = useState('');
   const [toDelete, setToDelete] = useState(null);
   const [deleting, setDeleting] = useState(false);
 
-  const hasFilters = Boolean(q.trim() || categoriaId);
+  const hasFilters = Boolean(q.trim() || categoriaId || desde || hasta);
 
   const load = useCallback(async () => {
     try {
       const params = new URLSearchParams({ limit: '25' });
       if (q.trim()) params.set('q', q.trim());
       if (categoriaId) params.set('categoriaId', categoriaId);
+      if (desde) params.set('desde', desde);
+      if (hasta) params.set('hasta', hasta);
       const { gastos: latest } = await api(`/gastos?${params.toString()}`);
       setGastos(latest);
       setError('');
@@ -43,7 +47,7 @@ export default function Dashboard() {
     } finally {
       setLoading(false);
     }
-  }, [q, categoriaId]);
+  }, [q, categoriaId, desde, hasta]);
 
   useEffect(() => {
     api('/categorias')
@@ -61,6 +65,8 @@ export default function Dashboard() {
       const params = new URLSearchParams();
       if (q.trim()) params.set('q', q.trim());
       if (categoriaId) params.set('categoriaId', categoriaId);
+      if (desde) params.set('desde', desde);
+      if (hasta) params.set('hasta', hasta);
       const base = import.meta.env.VITE_API_URL || '/api';
       const token = localStorage.getItem('token');
       const res = await fetch(`${base}/gastos/exportar?${params.toString()}`, {
@@ -91,6 +97,15 @@ export default function Dashboard() {
     setToDelete(null);
     setDeleting(false);
     load();
+  }
+
+  async function handleDuplicate(gasto) {
+    try {
+      await api(`/gastos/${gasto.id}/duplicar`, { method: 'POST' });
+      load();
+    } catch (err) {
+      setError(err.message);
+    }
   }
 
   function handleLogout() {
@@ -148,6 +163,22 @@ export default function Dashboard() {
                 </option>
               ))}
             </select>
+            <input
+              type="date"
+              className="filter-date"
+              value={desde}
+              onChange={(e) => setDesde(e.target.value)}
+              aria-label="Fecha desde"
+              title="Desde"
+            />
+            <input
+              type="date"
+              className="filter-date"
+              value={hasta}
+              onChange={(e) => setHasta(e.target.value)}
+              aria-label="Fecha hasta"
+              title="Hasta"
+            />
             {hasFilters && (
               <button
                 type="button"
@@ -155,6 +186,8 @@ export default function Dashboard() {
                 onClick={() => {
                   setQ('');
                   setCategoriaId('');
+                  setDesde('');
+                  setHasta('');
                 }}
               >
                 Limpiar
@@ -208,13 +241,26 @@ export default function Dashboard() {
                 <CategoryIcon name={gasto.categoria.icono} size={22} />
               </span>
               <div className="gasto-info">
-                <strong>{gasto.descripcion}</strong>
+                <strong>
+                  {gasto.descripcion}
+                  {gasto.esRecurrente && <span className="badge-recurrente">Mensual</span>}
+                </strong>
                 <span>{gasto.categoria.nombre}</span>
                 <span>{formatDate(gasto.fecha)}</span>
               </div>
               <div className="gasto-right">
                 <span className="gasto-monto">- {formatMoney(gasto.monto, user?.moneda)}</span>
                 <div className="gasto-actions">
+                  {gasto.esRecurrente && (
+                    <button
+                      className="btn-repeat"
+                      type="button"
+                      onClick={() => handleDuplicate(gasto)}
+                      title="Registrar de nuevo hoy"
+                    >
+                      Repetir
+                    </button>
+                  )}
                   <Link
                     className="icon-btn"
                     to={`/gastos/${gasto.id}/editar`}

@@ -12,13 +12,26 @@ export default function Inicio() {
   const { user, endSession } = useAuth();
   const navigate = useNavigate();
   const [resumen, setResumen] = useState(null);
+  const [presupuestos, setPresupuestos] = useState([]);
+  const [categorias, setCategorias] = useState([]);
+  const [presCatId, setPresCatId] = useState('');
+  const [presMonto, setPresMonto] = useState('');
+  const [nuevaCat, setNuevaCat] = useState('');
+  const [accionError, setAccionError] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      setResumen(await api('/resumen/mes'));
+      const [resData, presData, catData] = await Promise.all([
+        api('/resumen/mes'),
+        api('/presupuestos').catch(() => ({ presupuestos: [] })),
+        api('/categorias').catch(() => ({ categorias: [] })),
+      ]);
+      setResumen(resData);
+      setPresupuestos(presData.presupuestos || []);
+      setCategorias(catData.categorias || []);
       setError('');
     } catch (err) {
       setError(err.message);
@@ -26,6 +39,54 @@ export default function Inicio() {
       setLoading(false);
     }
   }, []);
+
+  async function handleSavePresupuesto(e) {
+    e.preventDefault();
+    setAccionError('');
+    try {
+      await api('/presupuestos', {
+        method: 'PUT',
+        body: { categoriaId: Number(presCatId), montoLimite: Number(presMonto) },
+      });
+      setPresCatId('');
+      setPresMonto('');
+      load();
+    } catch (err) {
+      setAccionError(err.message);
+    }
+  }
+
+  async function handleDeletePresupuesto(categoriaId) {
+    setAccionError('');
+    try {
+      await api(`/presupuestos/${categoriaId}`, { method: 'DELETE' });
+      load();
+    } catch (err) {
+      setAccionError(err.message);
+    }
+  }
+
+  async function handleCreateCategoria(e) {
+    e.preventDefault();
+    setAccionError('');
+    try {
+      await api('/categorias', { method: 'POST', body: { nombre: nuevaCat } });
+      setNuevaCat('');
+      load();
+    } catch (err) {
+      setAccionError(err.message);
+    }
+  }
+
+  async function handleDeleteCategoria(id) {
+    setAccionError('');
+    try {
+      await api(`/categorias/${id}`, { method: 'DELETE' });
+      load();
+    } catch (err) {
+      setAccionError(err.message);
+    }
+  }
 
   useEffect(() => {
     load();
@@ -130,6 +191,120 @@ export default function Inicio() {
                 </ul>
               </>
             )}
+
+            <div className="panel-extra">
+              <h2 className="list-title">Presupuestos del mes</h2>
+              {accionError && (
+                <p className="form-error" role="alert">
+                  {accionError}
+                </p>
+              )}
+              {presupuestos.length > 0 && (
+                <ul className="presupuestos-list">
+                  {presupuestos.map((p) => (
+                    <li className="presupuesto-item" key={p.id}>
+                      <div className="desglose-linea">
+                        <strong>
+                          {p.categoria}
+                          {p.estado === 'cercano' && (
+                            <span className="alerta-badge cercano">Cerca del límite</span>
+                          )}
+                          {p.estado === 'superado' && (
+                            <span className="alerta-badge superado">Límite superado</span>
+                          )}
+                        </strong>
+                        <button
+                          type="button"
+                          className="btn-link-danger"
+                          onClick={() => handleDeletePresupuesto(p.categoriaId)}
+                        >
+                          Quitar
+                        </button>
+                      </div>
+                      <div className="desglose-linea">
+                        <span className="desglose-barra" aria-hidden="true">
+                          <i
+                            className={`barra-${p.estado}`}
+                            style={{ width: `${Math.min(p.porcentaje, 100)}%` }}
+                          />
+                        </span>
+                        <span className="desglose-pct">{p.porcentaje} %</span>
+                      </div>
+                      <span className="presupuesto-sub">
+                        {formatMoney(p.gastado, user?.moneda)} de{' '}
+                        {formatMoney(p.limite, user?.moneda)}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+
+              <form className="mini-form" onSubmit={handleSavePresupuesto}>
+                <select
+                  className="filter-select"
+                  value={presCatId}
+                  onChange={(e) => setPresCatId(e.target.value)}
+                  required
+                  aria-label="Categoría para presupuesto"
+                >
+                  <option value="">Categoría…</option>
+                  {categorias.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.nombre}
+                    </option>
+                  ))}
+                </select>
+                <input
+                  type="number"
+                  step="0.01"
+                  min="1"
+                  className="filter-input"
+                  placeholder="Límite mensual"
+                  value={presMonto}
+                  onChange={(e) => setPresMonto(e.target.value)}
+                  required
+                />
+                <button type="submit" className="btn-mini">
+                  Guardar
+                </button>
+              </form>
+            </div>
+
+            <div className="panel-extra">
+              <h2 className="list-title">Mis categorías</h2>
+              <form className="mini-form" onSubmit={handleCreateCategoria}>
+                <input
+                  type="text"
+                  className="filter-input"
+                  placeholder="Nueva categoría…"
+                  value={nuevaCat}
+                  onChange={(e) => setNuevaCat(e.target.value)}
+                  maxLength={60}
+                  required
+                />
+                <button type="submit" className="btn-mini">
+                  Crear
+                </button>
+              </form>
+              {categorias.some((c) => c.personalizada) && (
+                <ul className="cat-custom-list">
+                  {categorias
+                    .filter((c) => c.personalizada)
+                    .map((c) => (
+                      <li className="cat-custom-chip" key={c.id}>
+                        <span>{c.nombre}</span>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteCategoria(c.id)}
+                          aria-label={`Eliminar ${c.nombre}`}
+                        >
+                          ×
+                        </button>
+                      </li>
+                    ))}
+                </ul>
+              )}
+            </div>
           </>
         )}
       </section>

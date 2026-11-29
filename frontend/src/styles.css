@@ -1026,3 +1026,144 @@ body {
   opacity: 0.5;
   cursor: default;
 }
+
+/* Rango de fechas, recurrentes, presupuestos y categorías personalizadas */
+.filter-date {
+  flex: 1 1 130px;
+  height: 40px;
+  padding: 0 10px;
+  border: 1.5px solid #e2e5ec;
+  border-radius: 12px;
+  font-size: 13px;
+  background: #fff;
+  color: inherit;
+}
+.badge-recurrente {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #ece8fb;
+  color: var(--purple);
+  font-size: 11px;
+  font-weight: 700;
+  vertical-align: middle;
+}
+.btn-repeat {
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--purple);
+  border-radius: 8px;
+  background: none;
+  color: var(--purple);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.check-recurrente {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  margin: 4px 0 12px;
+  cursor: pointer;
+}
+.panel-extra {
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid #eceef3;
+}
+.presupuestos-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.presupuesto-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.presupuesto-sub {
+  font-size: 12px;
+  color: #6b7280;
+}
+.alerta-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+}
+.alerta-badge.cercano {
+  background: #fef3c7;
+  color: #b45309;
+}
+.alerta-badge.superado {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+.barra-ok {
+  background: var(--green);
+}
+.barra-cercano {
+  background: #f59e0b;
+}
+.barra-superado {
+  background: #ef4444;
+}
+.btn-link-danger {
+  background: none;
+  border: none;
+  color: #dc2626;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.mini-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.btn-mini {
+  height: 40px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 12px;
+  background: var(--purple);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.cat-custom-list {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.cat-custom-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: #f3f4f6;
+  font-size: 13px;
+  font-weight: 600;
+}
+.cat-custom-chip button {
+  background: none;
+  border: none;
+  color: #6b7280;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}

@@ -19,6 +19,7 @@ function toGasto(row) {
       color: row.color_hex,
     },
     creadoEn: row.creado_en,
+    esRecurrente: Boolean(row.es_recurrente),
     ia: {
       sugeridaId: row.categoria_sugerida_ia,
       confianza: row.confianza_ia === null ? null : Number(row.confianza_ia),
@@ -29,7 +30,7 @@ function toGasto(row) {
 
 const SELECT_GASTO = `
   SELECT g.id_gasto, g.descripcion, g.monto, g.fecha_gasto, g.creado_en,
-         g.categoria_sugerida_ia, g.confianza_ia, g.fue_corregido,
+         g.categoria_sugerida_ia, g.confianza_ia, g.fue_corregido, g.es_recurrente,
          c.id_categoria, c.nombre AS categoria, c.icono, c.color_hex
     FROM gastos g
     JOIN categorias c ON c.id_categoria = g.id_categoria`;
@@ -179,10 +180,11 @@ export function gastosRoutes({ db }) {
       const final = idCategoria !== undefined ? Number(idCategoria) : (sugeridaId ?? otros.id);
       const fueCorregido = sugeridaId !== null && final !== sugeridaId;
 
+      const esRecurrente = Boolean(req.body?.esRecurrente);
       const [result] = await db.query(
         `INSERT INTO gastos (id_usuario, id_categoria, monto, descripcion, fecha_gasto,
-                             categoria_sugerida_ia, confianza_ia, fue_corregido)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+                             categoria_sugerida_ia, confianza_ia, fue_corregido, es_recurrente)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           req.user.id_usuario,
           final,
@@ -192,6 +194,7 @@ export function gastosRoutes({ db }) {
           sugeridaId,
           confianza,
           fueCorregido,
+          esRecurrente,
         ]
       );
       const gasto = await findGasto(result.insertId, req.user.id_usuario);
@@ -211,12 +214,38 @@ export function gastosRoutes({ db }) {
       if (Object.keys(errors).length > 0) {
         return res.status(422).json({ message: Object.values(errors)[0], errors });
       }
+      const esRecurrente = Boolean(req.body?.esRecurrente);
       await db.query(
-        `UPDATE gastos SET descripcion = ?, monto = ?, fecha_gasto = ?
+        `UPDATE gastos SET descripcion = ?, monto = ?, fecha_gasto = ?, es_recurrente = ?
           WHERE id_gasto = ? AND id_usuario = ?`,
-        [data.descripcion, data.monto, data.fecha, req.params.id, req.user.id_usuario]
+        [data.descripcion, data.monto, data.fecha, esRecurrente, req.params.id, req.user.id_usuario]
       );
       return res.json({ gasto: await findGasto(req.params.id, req.user.id_usuario) });
+    } catch (err) {
+      return next(err);
+    }
+  });
+
+  // Duplicar un gasto (útil para gastos recurrentes / suscripciones) con fecha de hoy
+  router.post('/:id/duplicar', async (req, res, next) => {
+    try {
+      const original = await findGasto(req.params.id, req.user.id_usuario);
+      if (!original) return res.status(404).json({ message: NO_EXISTE });
+      const fechaHoy = await hoy();
+      const [result] = await db.query(
+        `INSERT INTO gastos (id_usuario, id_categoria, monto, descripcion, fecha_gasto, es_recurrente)
+         VALUES (?, ?, ?, ?, ?, ?)`,
+        [
+          req.user.id_usuario,
+          original.categoria.id,
+          original.monto,
+          original.descripcion,
+          fechaHoy,
+          original.esRecurrente,
+        ]
+      );
+      const gasto = await findGasto(result.insertId, req.user.id_usuario);
+      return res.status(201).json({ gasto });
     } catch (err) {
       return next(err);
     }
