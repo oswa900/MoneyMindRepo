@@ -967,3 +967,62 @@ body {
   font-size: 16px;
   margin-top: 16px;
 }
+
+/* Filtros y exportación CSV en Gastos */
+.gasto-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.filter-input,
+.filter-select {
+  flex: 1 1 140px;
+  height: 40px;
+  padding: 0 12px;
+  border: 1.5px solid #e2e5ec;
+  border-radius: 12px;
+  font-size: 14px;
+  background: #fff;
+  color: inherit;
+}
+.filter-input:focus,
+.filter-select:focus {
+  outline: none;
+  border-color: var(--purple);
+}
+.filter-clear {
+  height: 40px;
+  padding: 0 12px;
+  border: 1.5px solid #e2e5ec;
+  border-radius: 12px;
+  background: #f6f7fb;
+  color: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.list-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.list-header .list-title {
+  margin: 0;
+}
+.btn-export {
+  height: 32px;
+  padding: 0 12px;
+  border: 1.5px solid var(--purple);
+  border-radius: 999px;
+  background: none;
+  color: var(--purple);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.btn-export:disabled {
+  opacity: 0.5;
+  cursor: default;
+}

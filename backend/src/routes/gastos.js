@@ -51,20 +51,89 @@ export function gastosRoutes({ db }) {
     return rows[0] ? toGasto(rows[0]) : null;
   }
 
-  // Ver: los gastos más recientes primero (el dashboard pide los últimos 10)
+  function buildGastosWhere(idUsuario, query) {
+    const conditions = ['g.id_usuario = ?'];
+    const params = [idUsuario];
+
+    const q = typeof query.q === 'string' ? query.q.trim() : '';
+    if (q) {
+      conditions.push('LOWER(g.descripcion) LIKE ?');
+      params.push(`%${q.toLowerCase()}%`);
+    }
+
+    const categoriaId = parseInt(query.categoriaId, 10);
+    if (Number.isInteger(categoriaId) && categoriaId > 0) {
+      conditions.push('g.id_categoria = ?');
+      params.push(categoriaId);
+    }
+
+    const fechaRegex = /^\d{4}-\d{2}-\d{2}$/;
+    if (typeof query.desde === 'string' && fechaRegex.test(query.desde)) {
+      conditions.push('g.fecha_gasto >= ?');
+      params.push(query.desde);
+    }
+    if (typeof query.hasta === 'string' && fechaRegex.test(query.hasta)) {
+      conditions.push('g.fecha_gasto <= ?');
+      params.push(query.hasta);
+    }
+
+    return { whereSql: conditions.join(' AND '), params };
+  }
+
+  function csvCell(value) {
+    const str = String(value ?? '');
+    if (/[",\n\r]/.test(str)) {
+      return `"${str.replace(/"/g, '""')}"`;
+    }
+    return str;
+  }
+
+  // Ver: los gastos más recientes primero (soporta filtros por q, categoriaId, desde, hasta)
   router.get('/', async (req, res, next) => {
     try {
       const limit = Math.min(Math.max(parseInt(req.query.limit ?? '10', 10) || 10, 1), 100);
+      const { whereSql, params } = buildGastosWhere(req.user.id_usuario, req.query);
       const [rows] = await db.query(
-        `${SELECT_GASTO} WHERE g.id_usuario = ?
+        `${SELECT_GASTO} WHERE ${whereSql}
           ORDER BY g.fecha_gasto DESC, g.creado_en DESC, g.id_gasto DESC LIMIT ?`,
-        [req.user.id_usuario, limit]
+        [...params, limit]
       );
       const [[{ total }]] = await db.query(
-        'SELECT COUNT(*) AS total FROM gastos WHERE id_usuario = ?',
-        [req.user.id_usuario]
+        `SELECT COUNT(*) AS total FROM gastos g WHERE ${whereSql}`,
+        params
       );
       res.json({ gastos: rows.map(toGasto), total });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  // Exportar gastos filtrados a CSV
+  router.get('/exportar', async (req, res, next) => {
+    try {
+      const { whereSql, params } = buildGastosWhere(req.user.id_usuario, req.query);
+      const [rows] = await db.query(
+        `${SELECT_GASTO} WHERE ${whereSql}
+          ORDER BY g.fecha_gasto DESC, g.creado_en DESC, g.id_gasto DESC LIMIT 1000`,
+        params
+      );
+      const header = ['Fecha', 'Descripción', 'Categoría', 'Monto'].join(',');
+      const lines = rows.map((r) => {
+        const fecha =
+          r.fecha_gasto instanceof Date
+            ? r.fecha_gasto.toISOString().slice(0, 10)
+            : String(r.fecha_gasto).slice(0, 10);
+        return [
+          csvCell(fecha),
+          csvCell(r.descripcion),
+          csvCell(r.categoria),
+          csvCell(Number(r.monto).toFixed(2)),
+        ].join(',');
+      });
+      const csv = `\uFEFF${[header, ...lines].join('\r\n')}`;
+      res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+      res.setHeader('Content-Disposition', 'attachment; filename="gastos.csv"');
+      res.send(csv);
     } catch (err) {
       next(err);
     }
